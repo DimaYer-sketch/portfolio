@@ -159,3 +159,7 @@ body{background:#fff;line-height:1.55} .wrap{width:min(1240px,calc(100% - clamp(
 /* Long project names and headings remain readable on narrow screens. */
 .project-copy h3,.experience h2,.art-foot b{overflow-wrap:anywhere}
 @media(max-width:370px){.metrics dt{font-size:1.4rem}.job-meta{flex-wrap:wrap;gap:.35rem .65rem}}
+
+/* Commercial experience: clear employer references and technology context. */
+.experience h2{font-size:clamp(1.6rem,2.6vw,2.5rem);overflow-wrap:normal;letter-spacing:-.045em}.experience h2 br{display:initial}@media(max-width:700px){.experience h2{font-size:2rem}}
+.job-meta{flex-wrap:wrap;gap:.45rem .85rem}.industry{margin-left:auto;font-size:.77rem;color:#365779;font-weight:650;letter-spacing:.02em}.job .career-tags{margin-top:.65rem}.career-tags li{font-size:.78rem;padding:.2rem .45rem;background:#fff}.company-links{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.75rem}.company-links a{font-size:.88rem;font-weight:650;color:#205b9f;text-decoration:none;border-bottom:1px solid #b5c9e3;padding-bottom:.1rem}.company-links a:hover{text-decoration:underline}.company-links a span{font-size:.95em}.job{padding-block:1.35rem}.job h3{margin-bottom:.5rem}.job p{margin-top:.45rem}.job:last-child{padding-bottom:0}@media(max-width:700px){.industry{margin-left:0}.job-meta{gap:.35rem .65rem}.company-links{gap:.6rem .85rem}}
