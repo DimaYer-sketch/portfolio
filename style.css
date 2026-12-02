@@ -163,3 +163,88 @@ body{background:#fff;line-height:1.55} .wrap{width:min(1240px,calc(100% - clamp(
 /* Commercial experience: clear employer references and technology context. */
 .experience h2{font-size:clamp(1.6rem,2.6vw,2.5rem);overflow-wrap:normal;letter-spacing:-.045em}.experience h2 br{display:initial}@media(max-width:700px){.experience h2{font-size:2rem}}
 .job-meta{flex-wrap:wrap;gap:.45rem .85rem}.industry{margin-left:auto;font-size:.77rem;color:#365779;font-weight:650;letter-spacing:.02em}.job .career-tags{margin-top:.65rem}.career-tags li{font-size:.78rem;padding:.2rem .45rem;background:#fff}.company-links{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin-top:.75rem}.company-links a{font-size:.88rem;font-weight:650;color:#205b9f;text-decoration:none;border-bottom:1px solid #b5c9e3;padding-bottom:.1rem}.company-links a:hover{text-decoration:underline}.company-links a span{font-size:.95em}.job{padding-block:1.35rem}.job h3{margin-bottom:.5rem}.job p{margin-top:.45rem}.job:last-child{padding-bottom:0}@media(max-width:700px){.industry{margin-left:0}.job-meta{gap:.35rem .65rem}.company-links{gap:.6rem .85rem}}
+
+/* Shared reading order: role, responsibilities, technology, organization links. */
+.role .specialty { display: block; margin-top: .2rem; font-size: .8em; font-weight: 600; color: var(--muted); }
+.metrics .award dt { font-size: clamp(1.08rem, 2vw, 1.65rem); letter-spacing: -.025em; }
+.metrics dl { align-items: center; }
+.job-points { padding-left: 1.15em; margin: .6rem 0; max-width: 82ch; }
+.job-points li + li { margin-top: .42rem; }
+.job-points li::marker { color: var(--blue); }
+.job-points strong, .skill-card strong { color: var(--ink); }
+.project { align-self: start; }
+.project-head { padding: 1.4rem 1.6rem 1rem; }
+.project-head h3 { overflow-wrap: anywhere; }
+.project-head > p:last-child { margin-top: .55rem; }
+.project-visual { border-top: 1px solid var(--line); }
+.project-copy > .tags { margin-top: 0; }
+.detail h4 { color: var(--ink); }
+.skill-card .tags { row-gap: .5rem; }
+.print-only { display: none; }
+@media (max-width: 700px) {
+  .project-head { padding: 1.1rem; }
+  .metrics dl { grid-template-columns: 1fr 1.4fr 1fr; }
+  .metrics .award dt { font-size: 1.05rem; line-height: 1.2; }
+}
+@page {
+  size: A4; margin: 15mm 16mm 16mm;
+  @top-left { content: "DY  /  ENGINEERING PORTFOLIO"; font: 600 8pt "Segoe UI", sans-serif; color: #314960; }
+  @bottom-left { content: "Dmitriy Yeruchimovitch"; font: 9pt "Segoe UI", sans-serif; color: #314960; }
+  @bottom-right { content: counter(page) " / " counter(pages); font: 9pt "Segoe UI", sans-serif; color: #314960; }
+}
+@media print {
+  * { box-shadow: none !important; }
+  body { color: #172c40; background: white; font: 10.5pt/1.37 "Segoe UI", Arial, sans-serif; }
+  header, .skip, .hero-art, .actions, .metrics, .location, footer, .career-tags, .experience .intro, .section-head .label, .experience .label, .job .company-links span, #technical > .section-head, details summary, .compact-flow { display: none !important; }
+  .print-only { display: block; }
+  .wrap, .block, .hero, .split, .section-head, .project-grid, .project, .project-copy, .project-head, .skill-grid { display: block; width: auto; padding: 0; margin: 0; }
+  .hero { border-top: 3pt solid #183858; padding: 5pt 0 7pt; }
+  h1 { font-size: 24pt; line-height: 1.12; margin: 0; letter-spacing: -.035em; }
+  h1 br, .experience h2 br { display: none; }
+  .role { font-size: 11.6pt; }
+  .role .specialty { display: inline; color: #29435a; font-size: 1em; }
+  .role .specialty::before { content: " | "; }
+  .core-stack { display: none; }
+  .hero .lede { max-width: none; font-size: 10.2pt; margin: 3pt 0; line-height: 1.36; }
+  .print-contact { font-size: 9.5pt; color: #263f55; margin-top: 4pt; }
+  .print-contact a, .case-link a, .company-links a { color: #1a4470; text-decoration: underline; }
+  .experience { background: white; border: none; }
+  .experience h2, .section-head h2 { font-size: 17pt; letter-spacing: -.02em; }
+  .job, .job:last-child { padding: 5pt 0; border-color: #a4b3c0; break-inside: avoid; }
+  .job h3 { font-size: 12pt; margin: 0; }
+  .job h3 small { font-size: 1em; }
+  .job-meta { gap: 8pt; margin-bottom: 1pt; font-size: 9pt; }
+  .job-meta time { background: none; padding: 0; }
+  .industry { font-size: 9pt; }
+  .job-points { margin: 2pt 0; max-width: none; font-size: 10pt; line-height: 1.27; }
+  .job-points li + li { margin-top: 2pt; }
+  .company-links { gap: 10pt; margin-top: 2pt; }
+  .company-links a { font-size: 8.8pt; border: none; padding: 0; }
+  #stack, .project { break-before: page; }
+  #stack .section-head, .project-head { padding-top: 9pt; border-top: 3pt solid #183858; }
+  .section-head > p { margin: 5pt 0 10pt; max-width: none; }
+  .skill-card { display: grid; grid-template-columns: 115pt 1fr; gap: 12pt; padding: 8pt 0; border: 0; border-top: .7pt solid #a6b5c2; border-radius: 0; }
+  .skill-card h3 { font-size: 11pt; }
+  .tags, .skill-card .tags { display: block; margin: 0; }
+  .tags li { display: inline; padding: 0; border: 0; background: transparent; font-size: 10.5pt; font-weight: 400; color: #172c40; }
+  .tags li:not(:last-child)::after { content: ", "; }
+  .education-strip { grid-template-columns: 1fr; gap: 8pt; background: #f3f5f8; padding: 11pt; margin: 12pt 0; }
+  .education-strip .label { margin: 0; color: #29435a; }
+  .education-strip b, .education-strip p:not(.label) { font-size: 10.5pt; }
+  .project { overflow: visible; border: none; border-radius: 0; }
+  .project-head h3 { font-size: 23pt; line-height: 1.13; color: #112c47; }
+  .project-head > p:last-child { font-size: 12pt; margin: 8pt 0 12pt; }
+  .project .label { font-size: 9.5pt; margin: 0 0 6pt; color: #355374; }
+  .project-visual { container-type: normal; padding: 10pt 12pt; border: .8pt solid #aab7c3; background: #f2f5f8; }
+  .project-visual .flow { display: block; width: 100%; }
+  .project-copy > .tags { margin: 9pt 0 13pt; }
+  .project-copy > .tags::before { content: "Technology stack  "; font-weight: 700; }
+  .project details { padding: 0; margin: 0; border: 0; }
+  details::details-content { display: contents; content-visibility: visible; }
+  .detail h4 { font-size: 13pt; margin: 14pt 0 3pt; border-top: .7pt solid #aab7c3; padding-top: 7pt; }
+  .detail p { font-size: 11.5pt; line-height: 1.48; }
+  .case-link { margin-top: 19pt; font-size: 10pt; }
+}
+
+.print-only-inline { display: none; }
+@media print { .print-only-inline { display: inline; } }
