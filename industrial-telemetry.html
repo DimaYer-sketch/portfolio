@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>IndustrialRealTimeSystem · Dmitriy Yeruchimovitch</title>
+  <meta name="description" content="Follow one simulated sensor reading from a .NET telemetry service to a live React dashboard and a separately stored SQL Server history.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="case.css">
+  <link rel="stylesheet" href="interaction.css">
+  <link rel="stylesheet" href="industrial.css">
+</head>
+<body class="case-page telemetry-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-mast">
+  <div class="case-wrap case-mast-inner">
+    <a class="case-brand" href="index.html"><span aria-hidden="true" class="case-monogram">DY</span><span>Dmitriy Yeruchimovitch</span></a>
+    <nav aria-label="Portfolio">
+      <a href="index.html#professional">Experience</a>
+      <a href="index.html#stack">Expertise</a>
+      <a href="index.html#technical">Projects</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <div class="case-intro">
+    <div class="case-wrap telemetry-intro">
+      <div>
+        <p class="case-kind">Independent project · Distributed systems</p>
+        <h1>Industrial<wbr>Real<wbr>Time<wbr>System</h1>
+        <p class="case-subtitle">One sensor reading, two views</p>
+      </div>
+      <div>
+        <p class="case-summary">A simulated sensor sends a new value. Its row on the React dashboard can change while that reading is still waiting to be written to SQL Server. I built two delivery paths in .NET 8 so the live view can update independently of the history batch.</p>
+        <a class="telemetry-jump" href="#screens">Compare both screens <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+  </div>
+  <div class="case-wrap">
+    <figure class="telemetry-diagram" aria-labelledby="diagram-title" aria-describedby="diagram-description">
+      <figcaption>
+        <h2 id="diagram-title">How a reading reaches each view</h2>
+        <p id="diagram-description">The telemetry service sends each reading down two paths. A history lookup starts separately when someone requests stored readings in React.</p>
+      </figcaption>
+
+      <div class="telemetry-routes" role="group" aria-label="Delivery of a new sensor reading">
+        <div class="telemetry-route">
+          <h3 id="live-route">Live update</h3>
+          <ol aria-labelledby="live-route">
+            <li>Telemetry service</li><li>Redis Pub/Sub</li><li>API subscriber</li><li>SignalR</li><li>React dashboard</li>
+          </ol>
+        </div>
+        <div class="telemetry-route">
+          <h3 id="storage-route">History write</h3>
+          <ol aria-labelledby="storage-route">
+            <li>Telemetry service</li><li>RabbitMQ</li><li>Data service <small>Collect a batch</small></li><li>SQL Server</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="telemetry-routes telemetry-lookup" role="group" aria-label="Reading stored history">
+        <div class="telemetry-route">
+          <h3 id="query-route">History request</h3>
+          <ol aria-labelledby="query-route">
+            <li>React History</li><li>HTTP API</li><li>gRPC</li><li>Data service</li><li>SQL Server</li>
+          </ol>
+        </div>
+        <div class="telemetry-route telemetry-return">
+          <h3 id="return-route">History response</h3>
+          <ol aria-labelledby="return-route">
+            <li>SQL Server <small>Newest rows first</small></li><li>Data service</li><li>gRPC reply</li><li>HTTP API <small>JSON response</small></li><li>React History</li>
+          </ol>
+        </div>
+      </div>
+    </figure>
+  </div>
+
+  <section class="case-wrap reading-proof" id="screens" aria-labelledby="reading-title">
+    <div class="reading-story">
+      <p class="case-kind">Local demo · Simulated data</p>
+      <h2 id="reading-title">From dashboard to history</h2>
+      <p>I matched the temperature and timestamp for Sensor-12 in the SignalR event, the history API response and the SQL Server row.</p>
+      <dl class="reading-sample">
+        <div><dt>Sensor</dt><dd>Sensor-12</dd></div>
+        <div><dt>Temperature</dt><dd>11.49 °C</dd></div>
+        <div><dt>Time shown</dt><dd>10:08:30 PM</dd></div>
+      </dl>
+    </div>
+    <div class="reading-views" role="group" aria-label="Compare the two views of Sensor-12">
+      <input type="radio" name="reading-view" id="show-live" aria-controls="live-screen" checked>
+      <label for="show-live">Dashboard</label>
+      <input type="radio" name="reading-view" id="show-stored" aria-controls="stored-screen">
+      <label for="show-stored">History</label>
+      <figure class="reading-panel" id="live-screen">
+        <a href="assets/industrial/dashboard.png" target="_blank" rel="noopener noreferrer" aria-label="Open the original dashboard screenshot in a new tab">
+          <span class="reading-image"><img src="assets/industrial/dashboard.png" alt="Industrial dashboard with the latest value for each visible sensor. Sensor-12 shows 11.49 °C at 10:08:30 PM." width="1920" height="1080" loading="lazy"></span>
+          <span class="reading-full">View full size <svg class="action-icon" aria-hidden="true" focusable="false"><use href="assets/actions.svg#external"></use></svg></span>
+        </a>
+        <figcaption>SignalR updates the latest value in each sensor’s row.</figcaption>
+      </figure>
+      <figure class="reading-panel" id="stored-screen">
+        <a href="assets/industrial/history.png" target="_blank" rel="noopener noreferrer" aria-label="Open the original history screenshot in a new tab">
+          <span class="reading-image"><img src="assets/industrial/history.png" alt="History shows 12 saved records from SQL Server. Sensor-12 has the same 11.49 °C reading at 10:08:30 PM." width="1920" height="1080" loading="lazy"></span>
+          <span class="reading-full">View full size <svg class="action-icon" aria-hidden="true" focusable="false"><use href="assets/actions.svg#external"></use></svg></span>
+        </a>
+        <figcaption>The history view retrieves the saved reading from SQL Server.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <div class="case-wrap case-reading telemetry-reading">
+    <nav class="case-contents" aria-label="Case study sections">
+      <p>On this page</p>
+      <ul>
+        <li><a href="#screens">Dashboard and history</a></li>
+        <li><a href="#live">Latest value</a></li>
+        <li><a href="#storage">Batch writes</a></li>
+        <li><a href="#history">History query</a></li>
+      </ul>
+    </nav>
+    <article class="case-article" aria-label="Telemetry implementation">
+      <section class="case-section" id="live">
+        <h2>One current row per sensor</h2>
+        <p>My generator produces timestamped readings for 20 simulated sensors. The telemetry service keeps the latest value in Redis and publishes the reading to a Redis Pub/Sub channel. An API subscriber forwards the reading itself over SignalR. React uses the sensor ID to replace the previous value in the matching row.</p>
+      </section>
+      <section class="case-section" id="storage">
+        <h2>When a reading becomes history</h2>
+        <p>The telemetry service also sends the reading to RabbitMQ. A consumer in the data service collects readings until the batch fills or a timer expires. It writes the batch to SQL Server through EF Core, then removes the oldest records above the retention limit.</p>
+        <p class="telemetry-test"><strong>A two-reading batch.</strong> In a consumer test, I use a simulated subscription and an in-memory store. With the batch size set to two, the test checks that the first delivery leaves storage empty and that the second saves both records with their UTC timestamps.</p>
+      </section>
+      <section class="case-section" id="history">
+        <h2>Reading the stored sequence</h2>
+        <p>On the History screen, I can ask for up to 500 stored readings. React sends an HTTP request to the API, which calls the data service over gRPC. The data service queries SQL Server in descending timestamp order. The rows return over gRPC, then reach React as a JSON response. The same sensor can appear several times with different timestamps.</p>
+        <p>The dashboard shows the latest reading per sensor, the History screen shows stored measurements, and a separate status view checks API availability.</p>
+      </section>
+    </article>
+  </div>
+</main>
+<footer class="case-footer">
+  <div class="case-wrap">
+    <a href="index.html#industrial-telemetry"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/actions.svg#back"></use></svg> Back to the project overview</a>
+    <a href="index.html#contact">Contact Dmitriy →</a>
+  </div>
+</footer>
+</body>
+</html>

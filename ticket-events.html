@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Idempotent Ticket Processing · Dmitriy Yeruchimovitch</title>
+  <meta name="description" content="A technical take-home assignment in C# and .NET 8 demonstrating idempotent ticket event processing with EF Core and SQLite.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="case.css">
+  <link rel="stylesheet" href="interaction.css">
+  
+</head>
+<body class="case-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-mast">
+  <div class="case-wrap case-mast-inner">
+    <a class="case-brand" href="index.html"><span aria-hidden="true" class="case-monogram">DY</span><span>Dmitriy Yeruchimovitch</span></a>
+    <nav aria-label="Portfolio"><a href="index.html#professional">Experience</a><a href="index.html#stack">Expertise</a><a href="index.html#technical">Projects</a><a href="index.html#contact">Contact</a></nav>
+  </div>
+</header>
+<main id="main">
+  <div class="case-intro">
+    <div class="case-wrap case-intro-grid">
+      <div class="case-intro-copy">
+        <p class="case-kind">Technical Take-Home Assignment</p>
+        <h1>Idempotent Ticket Processing</h1>
+        <p class="case-subtitle">How a .NET 8 API handles duplicate CRM events</p>
+        <p class="case-summary">A CRM opens a ticket, moves it into progress and later resolves it. If the CRM replays the earlier event after losing a response, the resolved ticket must stay resolved.</p>
+        <a class="case-cta" href="#tests">Explore the integration tests <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="case-figure case-replay">
+  <figcaption>Replaying a ticket event</figcaption>
+  <ol>
+    <li>Apply event <strong>In progress</strong></li>
+    <li>Apply next event <strong>Resolved</strong></li>
+    <li>Replay the first event <strong>Still resolved</strong></li>
+  </ol>
+</figure>
+    </div>
+  </div>
+  <div class="case-wrap case-reading">
+    <nav class="case-contents" aria-label="Case study sections">
+      <p>On this page</p>
+      <ul><li><a href="#write-path">Write path</a></li>
+<li><a href="#duplicates">Duplicate delivery</a></li>
+<li><a href="#tests">Integration tests</a></li>
+<li><a href="#evolution">Future design</a></li></ul>
+    </nav>
+    <article class="case-article" aria-label="Idempotent Ticket Processing technical details">
+      <section class="case-section" id="write-path">
+<h2>Implemented write path</h2>
+<ol class="flowchart"><li>CRM · POST ticket event</li><li>ASP.NET Core controller · validate the request</li><li>Service · Check the <span class="event-id">event ID</span></li><li>EF Core · Save both changes</li><li>SQLite · Tickets and TicketEvents</li></ol>
+<p><code>TicketEventService</code> checks the event ID and applies the change. A single call to <code>SaveChangesAsync</code> commits the ticket and the event in one transaction.</p>
+<p>The C# 12 / .NET 8 API accepts creation and status-change events. Creation supplies the customer and subject. A status change updates the status and timestamp while retaining those original fields. The read controller projects the persisted ticket with a no-tracking query. Both endpoints are documented with Swagger / OpenAPI.</p>
+</section>
+<section class="case-section" id="duplicates">
+<h2>Duplicate delivery under concurrency</h2>
+<p>Two concurrent requests can pass the event ID check before either commits. SQLite enforces a primary key on the event ID and a foreign key back to the ticket.</p>
+<p>On a uniqueness conflict, EF Core rolls back. The service clears its tracked changes and reads the committed event before acknowledging a duplicate. A valid replay returns HTTP 200. An unknown ticket on a new status change or an attempt to recreate an existing ticket returns 409.</p>
+</section>
+<section class="case-section" id="tests">
+<h2>How the tests establish correctness</h2>
+<p>I expanded the xUnit integration suite to 11 test cases. Each exercises the HTTP API against a separate SQLite database. A replay test resolves a ticket, resends its earlier in-progress event, then reads the ticket back and checks the resolved timestamp. A database-trigger test forces a save to fail and verifies that neither the ticket update nor the event persists.</p>
+<p>A concurrency test submits four requests sharing one event ID. It checks one processed result, three duplicate acknowledgements, one stored event for that ID and a ticket state matching the winning request. Idempotency covers repeated IDs. Distinct events arriving out of order require an explicit ordering policy.</p>
+</section>
+<section class="case-section" id="evolution">
+<h2>Proposed Architecture Evolution</h2>
+<p>A future multi-process design could commit an outbox row with the accepted event. A background publisher could send it to RabbitMQ with confirmation and bounded retries. Workers would retain an idempotency check and preserve per-ticket order. The submitted API processes each event within the HTTP request and persists it in SQLite. It includes no broker, outbox or background publisher.</p>
+</section>
+    </article>
+  </div>
+  
+</main>
+<footer class="case-footer"><div class="case-wrap"><a href="index.html#technical"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/actions.svg#back"></use></svg> All six projects</a><a href="index.html#contact">Contact Dmitriy →</a></div></footer>
+</body>
+</html>

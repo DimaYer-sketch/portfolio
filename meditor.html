@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MediTor · Dmitriy Yeruchimovitch</title>
+  <meta name="description" content="Follow a synthetic clinic visit from booking and check-in to a doctor’s call, a SignalR display update and completion in MediTor.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="case.css">
+  <link rel="stylesheet" href="interaction.css">
+  <script defer src="gallery.js"></script>
+</head>
+<body class="case-page">
+<a class="skip" href="#main">Skip to content</a>
+<header class="case-mast">
+  <div class="case-wrap case-mast-inner">
+    <a class="case-brand" href="index.html"><span aria-hidden="true" class="case-monogram">DY</span><span>Dmitriy Yeruchimovitch</span></a>
+    <nav aria-label="Portfolio"><a href="index.html#professional">Experience</a><a href="index.html#stack">Expertise</a><a href="index.html#technical">Projects</a><a href="index.html#contact">Contact</a></nav>
+  </div>
+</header>
+<main id="main">
+  <div class="case-intro">
+    <div class="case-wrap case-intro-grid">
+      <div class="case-intro-copy">
+        <p class="case-kind">Independent Learning Project</p>
+        <h1>MediTor</h1>
+        <p class="case-subtitle">Healthcare Scheduling &amp; Real-Time Queue Management</p>
+        <p class="case-summary">An appointment tells the patient when to arrive. A queue ticket tells them when the doctor is ready. In this local demonstration with synthetic data, the waiting-room display calls each patient by ticket number.</p>
+        <a class="case-cta" href="#gallery">Explore 12 screens <span aria-hidden="true">↓</span></a>
+      </div>
+      <figure class="case-figure case-display">
+  <a href="#gallery" aria-label="Explore the MediTor interface gallery"><img src="assets/meditor/10-WaitingRoomDisplay.webp" width="1920" height="1080" alt="Hebrew waiting-room display showing ticket 101-2 called to room 101."/></a>
+  <figcaption>Waiting-room display <span>Local demonstration</span></figcaption>
+</figure>
+    </div>
+  </div>
+  <div class="case-wrap case-reading">
+    <nav class="case-contents" aria-label="Case study sections">
+      <p>On this page</p>
+      <ul><li><a href="#visit">Clinic workflow</a></li>
+<li><a href="#architecture">Architecture</a></li>
+<li><a href="#verification">Verification</a></li>
+<li><a href="#gallery">Interface gallery</a></li></ul>
+    </nav>
+    <article class="case-article" aria-label="MediTor technical details">
+      <section class="case-section" id="visit">
+<h2>One visit through the clinic</h2>
+<p>A patient selects a future slot and books it. At the kiosk, check-in resolves the reservation and issues a queue ticket numbered for that room and date. When the doctor calls the next ticket, SignalR notifies the waiting-room display. The doctor then starts service and records completion. The administration view reports completed visits and elapsed waiting and service times.</p>
+</section>
+<section class="case-section" id="architecture">
+<h2>Architecture &amp; transaction boundaries</h2>
+<ol class="flowchart"><li>Angular 21 · patient, kiosk and staff screens</li><li>ASP.NET Core Web API · controllers and dependency injection</li><li>Application contracts → Dapper repositories</li><li>SQL Server · stored procedures, tickets and event history</li></ol>
+<p>The .NET 8 modular monolith uses C# 12. The application layer owns scheduling rules and repository contracts. Infrastructure maps parameterized Dapper calls and SQL errors. Each write procedure owns its transaction.</p>
+<h3>Two users choose the same time</h3>
+<p>Search results can go stale before confirmation. The booking transaction locks the patient, doctor and destination slot, then rechecks availability and overlapping visits. A unique filtered index permits one uncancelled appointment per slot. A reschedule cancels the original and creates the replacement in one transaction, so a failed move leaves the original intact.</p>
+<h3>Two clinicians call the next patient</h3>
+<p>A room-level application lock serializes competing calls. SQL updates the ticket and records the event together. A repeated check-in returns the existing ticket. Ticket numbers are scoped to the facility, room and local business date.</p>
+<h3>Updating the waiting room</h3>
+<ol class="flowchart"><li>Committed queue action</li><li>SignalR · facility group receives QueueChanged</li><li>Angular display fetches the public call snapshot</li></ol>
+<p>The screen receives an invalidation and reads the latest calls for its clinic. Reconnection and a periodic refresh recover missed updates. The public response contains the ticket number, room, department and call order.</p>
+</section>
+<section class="case-section" id="verification">
+<h2>Verification &amp; demonstration limits</h2>
+<p>xUnit covers application rules and error handling. Live API checks exercised concurrent bookings, repeat arrivals, competing calls and failed moves. In the browser walkthrough the 20:45 booking produced ticket 101-2. After two synthetic visits, the administration count advanced from zero to two. These are observations from a local demonstration.</p>
+<p>The prototype uses synthetic data and has no production deployment, clinical integration or staff authorization. The separate 21:00 confirmation screenshot illustrates the dialog only.</p>
+</section>
+    </article>
+  </div>
+  <div class="case-wrap"><section class="case-gallery" id="gallery"><h2>Interface gallery</h2><p>Select a screen to follow the workflow. Open the full-size view to read the original Hebrew interface.</p><button aria-controls="viewer" aria-haspopup="dialog" aria-label="View full size: Waiting-room display" id="open-photo" type="button"><img alt="The connected display shows 101-2 in room 101. The previous call, 101-1, remains in view." height="1080" loading="lazy" src="assets/meditor/10-WaitingRoomDisplay.webp" width="1920"/><span aria-hidden="true" class="zoom-hint">View full size</span></button><p aria-live="polite" id="caption">10 / 12 · Waiting-room display — The connected display shows 101-2 in room 101. The previous call, 101-1, remains in view.</p><div class="preview-nav"><button class="button" id="preview-prev" type="button">← Previous screen</button><button class="button" id="preview-next" type="button">Next screen →</button></div><div class="gallery-groups"><div><h3>Patient Experience</h3><div class="thumbs"><button aria-haspopup="dialog" aria-controls="viewer" data-index="0" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/01-PatientPortal-thumb.webp" width="352"/><span>Patient portal</span></button><button aria-haspopup="dialog" aria-controls="viewer" data-index="1" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/02-AppointmentSearch-thumb.webp" width="352"/><span>Appointment search</span></button><button aria-haspopup="dialog" aria-controls="viewer" data-index="2" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/03-AvailableSlots-thumb.webp" width="352"/><span>Available slots</span></button><button aria-haspopup="dialog" aria-controls="viewer" data-index="3" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/04-BookingConfirmation-thumb.webp" width="352"/><span>Booking confirmation</span></button><button aria-haspopup="dialog" aria-controls="viewer" data-index="4" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/05-MyAppointments-thumb.webp" width="352"/><span>Upcoming appointments</span></button><button aria-haspopup="dialog" aria-controls="viewer" data-index="5" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/06-AppointmentHistory-thumb.webp" width="352"/><span>Appointment history</span></button></div></div><div><h3>Clinic Operations</h3><div class="thumbs"><button aria-haspopup="dialog" aria-controls="viewer" data-index="6" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/07-SelfServiceKiosk-thumb.webp" width="352"/><span>Self-service kiosk</span></button><button aria-haspopup="dialog" aria-controls="viewer" data-index="8" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/09-DoctorWorkspace-thumb.webp" width="352"/><span>Doctor workspace</span></button></div></div><div><h3>Real-Time Queue</h3><div class="thumbs"><button aria-haspopup="dialog" aria-controls="viewer" data-index="7" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/08-QueueTicket-thumb.webp" width="352"/><span>Queue ticket</span></button><button aria-current="true" aria-haspopup="dialog" aria-controls="viewer" data-index="9" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/10-WaitingRoomDisplay-thumb.webp" width="352"/><span>Waiting-room display</span></button></div></div><div><h3>Administration &amp; API</h3><div class="thumbs"><button aria-haspopup="dialog" aria-controls="viewer" data-index="10" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/11-Administration-thumb.webp" width="352"/><span>Administration</span></button><button aria-haspopup="dialog" aria-controls="viewer" data-index="11" type="button"><img alt="" height="198" loading="lazy" src="assets/meditor/13-Swagger-thumb.webp" width="352"/><span>Swagger API</span></button></div></div></div><dialog aria-label="MediTor screenshot viewer" id="viewer"><div class="viewer-bar"><button id="prev" type="button">← Previous</button><button id="next" type="button">Next →</button><button id="original" type="button" aria-pressed="false" aria-controls="viewer-image-pane">Original size</button><button id="close" type="button" autofocus>Close</button></div><div id="viewer-image-pane" role="region" aria-label="Screenshot"><img id="large" width="1920" height="1080" alt=""></div><p aria-live="polite" id="viewer-caption"></p></dialog></section></div>
+</main>
+<footer class="case-footer"><div class="case-wrap"><a href="index.html#technical"><svg class="action-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><use href="assets/actions.svg#back"></use></svg> All six projects</a><a href="index.html#contact">Contact Dmitriy →</a></div></footer>
+</body>
+</html>
