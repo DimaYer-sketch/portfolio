@@ -24,10 +24,12 @@ banking, government and defense.
 
 ## Independent Engineering Projects
 
-- IndustrialRealTimeSystem
-- Real-Time GCS Modernization
-- Financial Transaction Approval Simulator
-- GitHub Repository Search
+- [IndustrialRealTimeSystem](https://dimayer-sketch.github.io/portfolio/industrial-telemetry.html)
+- [MediTor](https://dimayer-sketch.github.io/portfolio/meditor.html)
+- [Idempotent Ticket Processing](https://dimayer-sketch.github.io/portfolio/ticket-events.html)
+- [Parcel Lookup with PostGIS and ArcGIS](https://dimayer-sketch.github.io/portfolio/#parcel-lookup)
+- [WPF Telemetry Station Migration to .NET 8](https://dimayer-sketch.github.io/portfolio/#gcs-modernization)
+- [Financial Transaction Approval Simulator](https://dimayer-sketch.github.io/portfolio/#transaction-approval)
 
 ## Website Technologies
 
